@@ -1,0 +1,244 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>内在波动记录系统 MVP</title>
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <main class="app-shell">
+    <header class="topbar">
+      <div>
+        <p class="eyebrow">芝心</p>
+        <h1>内在波动记录</h1>
+        <p class="subtitle">把一刻的波动，慢慢放回生活里看。</p>
+      </div>
+      <div class="top-actions">
+        <button class="ghost-button" id="seedDemoButton" type="button">示例</button>
+        <button class="ghost-button danger" id="clearButton" type="button">清空</button>
+      </div>
+    </header>
+
+    <section class="notice" id="record-start">
+      <strong>不用控制。</strong>
+      先看见。
+    </section>
+
+    <section class="overview-grid overview-desktop" aria-label="状态总览">
+      <article class="overview-card">
+        <span>总记录</span>
+        <strong id="statRecords">0</strong>
+      </article>
+      <article class="overview-card">
+        <span>最低波动</span>
+        <strong id="statLowest">0</strong>
+      </article>
+      <article class="overview-card">
+        <span>感悟收录</span>
+        <strong id="statInsights">0</strong>
+      </article>
+      <article class="overview-card wide">
+        <span>最新发现</span>
+        <strong id="statLatest">先记录一次波动</strong>
+      </article>
+    </section>
+
+    <nav class="mobile-jump" aria-label="页面快捷导航">
+      <a href="#record-start">记录</a>
+      <a href="#chart-title">波浪</a>
+      <a href="#timeline-title">时间</a>
+      <a href="#insights-title">收录</a>
+    </nav>
+
+    <div class="workspace">
+      <section class="panel record-panel workspace-card" aria-labelledby="record-title">
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow">记录</p>
+            <h2 id="record-title">记录一次波动</h2>
+          </div>
+          <div class="mode-switch" role="tablist" aria-label="记录模式">
+            <button class="mode-button active" type="button" data-mode="quick">快速</button>
+            <button class="mode-button" type="button" data-mode="deep">深度</button>
+          </div>
+        </div>
+
+        <form id="recordForm" class="record-form">
+          <label>
+            <span>时间</span>
+            <input id="recordTime" name="time" type="datetime-local" required>
+          </label>
+
+          <label>
+            <span>场景</span>
+            <input id="scene" name="scene" type="text" placeholder="微信聊天、家里、公司、路上" required>
+          </label>
+
+          <label>
+            <span>触发事件</span>
+            <textarea id="event" name="event" rows="3" placeholder="只写事实，不写解释。比如：他 3 小时没回消息。" required></textarea>
+          </label>
+
+          <label>
+            <span>我的情绪</span>
+            <input id="emotion" name="emotion" type="text" placeholder="焦虑、委屈、生气、失落" required>
+          </label>
+
+          <div class="range-field">
+            <label for="intensity">
+              <span>情绪强度</span>
+            </label>
+            <div class="range-row">
+              <span>-10</span>
+              <input id="intensity" name="intensity" type="range" min="-10" max="10" value="-3">
+              <span>+10</span>
+              <output id="intensityValue">-3</output>
+            </div>
+          </div>
+
+          <div class="deep-fields" id="deepFields">
+            <label>
+              <span>我是怎么想的</span>
+              <textarea id="thought" name="thought" rows="3" placeholder="比如：他是不是不在乎我了。"></textarea>
+            </label>
+
+            <label>
+              <span>最想做的事</span>
+              <input id="urge" name="urge" type="text" placeholder="质问、发长消息、删好友、发朋友圈">
+            </label>
+
+            <label>
+              <span>身体反应</span>
+              <input id="body" name="body" type="text" placeholder="心跳快、手心出汗、肩膀紧、胸口堵">
+            </label>
+
+            <label>
+              <span>我真正怕的是什么</span>
+              <input id="fear" name="fear" type="text" placeholder="比如：我怕自己不重要。">
+            </label>
+
+            <label>
+              <span>我不这样做的话……</span>
+              <input id="ifNot" name="ifNot" type="text" placeholder="比如：他可能就真的不在乎我了。">
+            </label>
+
+            <label>
+              <span>实际行动</span>
+              <input id="action" name="action" type="text" placeholder="比如：忍住了，先记下来。">
+            </label>
+
+            <label>
+              <span>现在怎么看</span>
+              <textarea id="nowView" name="nowView" rows="3" placeholder="哪怕只过了 10 分钟，也可以写一点现在的理解。"></textarea>
+            </label>
+
+            <label>
+              <span>和上次相比</span>
+              <input id="comparison" name="comparison" type="text" placeholder="比如：这次没有立刻追问。">
+            </label>
+          </div>
+
+          <label class="insight-inline">
+            <span>这次记录里的感悟</span>
+            <input id="insight" name="insight" type="text" placeholder="比如：我一遇到不确定，就把它解释成不重要。">
+          </label>
+
+          <button class="primary-button" type="submit">保存记录</button>
+        </form>
+
+        <section class="overview-grid overview-mobile" aria-label="状态总览">
+          <article class="overview-card">
+            <span>总记录</span>
+            <strong data-stat-mirror="records">0</strong>
+          </article>
+          <article class="overview-card">
+            <span>最低波动</span>
+            <strong data-stat-mirror="lowest">0</strong>
+          </article>
+        </section>
+      </section>
+
+      <div class="results-column workspace-card">
+        <section class="panel response-panel" aria-labelledby="response-title">
+          <div class="section-heading">
+            <div>
+              <p class="eyebrow">回看</p>
+              <h2 id="response-title">简短回应</h2>
+            </div>
+          </div>
+          <div id="aiResponse" class="ai-response empty">
+            保存一条记录后，这里会生成一段“先接住，再帮你回头看”的回应。
+          </div>
+          <div class="safety-note">
+            如果记录里出现“想死、不想活了、自残”等内容，系统会优先提醒你确认安全并联系现实中的支持。
+          </div>
+        </section>
+
+        <section class="panel chart-panel" aria-labelledby="chart-title">
+          <div class="section-heading">
+            <div>
+              <p class="eyebrow">波浪</p>
+              <h2 id="chart-title">情绪波浪图</h2>
+            </div>
+          </div>
+          <canvas id="waveCanvas" width="760" height="320" aria-label="情绪波浪图"></canvas>
+          <p class="chart-hint">点一下波浪上的点，可以跳到对应记录。</p>
+        </section>
+
+        <section class="panel findings-panel" aria-labelledby="findings-title">
+          <div class="section-heading">
+            <div>
+              <p class="eyebrow">发现</p>
+              <h2 id="findings-title">我的发现</h2>
+            </div>
+            <button class="ghost-button compact" id="toggleFindingsButton" type="button">展开</button>
+          </div>
+          <div id="findings" class="findings-grid compact-findings"></div>
+        </section>
+
+        <section class="panel timeline-panel" aria-labelledby="timeline-title">
+          <div class="section-heading">
+            <div>
+              <p class="eyebrow">时间</p>
+              <h2 id="timeline-title">记录时间线</h2>
+            </div>
+            <button class="ghost-button compact" id="toggleTimelineButton" type="button">展开全部</button>
+          </div>
+          <div id="timeline" class="timeline"></div>
+        </section>
+      </div>
+
+      <aside class="panel insights-panel workspace-card" aria-labelledby="insights-title">
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow">感悟</p>
+            <h2 id="insights-title">感悟收录</h2>
+          </div>
+        </div>
+        <form id="insightForm" class="insight-form">
+          <label>
+            <span>独立收录一句发现</span>
+            <textarea id="standaloneInsight" rows="3" placeholder="不用写情绪记录，想到一句就可以先收进来。比如：我不是要答案，我是要确定感。"></textarea>
+          </label>
+          <button class="primary-button" type="submit">收录感悟</button>
+          <p id="insightStatus" class="form-status" aria-live="polite"></p>
+        </form>
+        <div id="insightCards" class="insight-list"></div>
+      </aside>
+    </div>
+  </main>
+
+  <template id="recordTemplate">
+    <article class="record-item">
+      <div class="record-meta"></div>
+      <h3></h3>
+      <p class="record-thought"></p>
+      <div class="record-tags"></div>
+      <button class="text-button" type="button">删除</button>
+    </article>
+  </template>
+
+  <script src="./app.js"></script>
+</body>
+</html>
