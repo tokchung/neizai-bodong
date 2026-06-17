@@ -1,5 +1,5 @@
 const STORAGE_KEY = "zhixin_inner_wave_records_v1";
-const INSIGHT_STORAGE_KEY = "zhixin_inner_wave_insights_v1";
+const LEGACY_INSIGHT_STORAGE_KEY = "zhixin_inner_wave_insights_v1";
 const CRISIS_TERMS = ["想死", "不想活了", "结束一切", "自杀", "自残", "活不下去了"];
 
 const form = document.querySelector("#recordForm");
@@ -12,9 +12,6 @@ const aiResponse = document.querySelector("#aiResponse");
 const timeline = document.querySelector("#timeline");
 const findings = document.querySelector("#findings");
 const insightCards = document.querySelector("#insightCards");
-const insightForm = document.querySelector("#insightForm");
-const standaloneInsight = document.querySelector("#standaloneInsight");
-const insightStatus = document.querySelector("#insightStatus");
 const toggleFindingsButton = document.querySelector("#toggleFindingsButton");
 const toggleTimelineButton = document.querySelector("#toggleTimelineButton");
 const statRecords = document.querySelector("#statRecords");
@@ -29,7 +26,6 @@ const clearButton = document.querySelector("#clearButton");
 
 let mode = "quick";
 let records = loadRecords();
-let standaloneInsights = loadStandaloneInsights();
 let findingsExpanded = false;
 let timelineExpanded = false;
 let wavePoints = [];
@@ -49,7 +45,6 @@ function initialize() {
   });
 
   form.addEventListener("submit", handleSubmit);
-  insightForm.addEventListener("submit", handleInsightSubmit);
   toggleFindingsButton.addEventListener("click", toggleFindings);
   toggleTimelineButton.addEventListener("click", toggleTimeline);
   seedDemoButton.addEventListener("click", seedDemo);
@@ -68,26 +63,6 @@ function toggleTimeline() {
   timelineExpanded = !timelineExpanded;
   timeline.classList.toggle("expanded", timelineExpanded);
   toggleTimelineButton.textContent = timelineExpanded ? "收起" : "展开全部";
-}
-
-function handleInsightSubmit(event) {
-  event.preventDefault();
-  const text = clean(standaloneInsight.value);
-  if (!text) return;
-  standaloneInsights.unshift({
-    id: crypto.randomUUID ? crypto.randomUUID() : String(Date.now()),
-    text,
-    createdAt: new Date().toISOString()
-  });
-  saveStandaloneInsights(standaloneInsights);
-  standaloneInsight.value = "";
-  insightStatus.textContent = "已收录。下面会显示这条感悟。";
-  renderInsights();
-  setTimeout(() => {
-    if (insightStatus.textContent === "已收录。下面会显示这条感悟。") {
-      insightStatus.textContent = "";
-    }
-  }, 2400);
 }
 
 function handleSubmit(event) {
@@ -133,10 +108,7 @@ function renderAll() {
 }
 
 function renderStats() {
-  const allInsights = [
-    ...standaloneInsights.map((item) => item.text),
-    ...records.map((item) => item.insight).filter(Boolean)
-  ];
+  const allInsights = records.map((item) => item.insight).filter(Boolean);
   const lowest = records.length ? Math.min(...records.map((item) => item.intensity)) : 0;
   const latestInsight = allInsights[0] || records[0]?.comparison || records[0]?.nowView || records[0]?.thought || "先记录一次波动";
 
@@ -261,7 +233,7 @@ function renderFindings() {
 }
 
 function renderInsights() {
-  const recordInsights = records
+  const insights = records
     .filter((record) => record.insight)
     .map((record) => ({
       id: `record-${record.id}`,
@@ -271,19 +243,9 @@ function renderInsights() {
       removable: false
     }));
 
-  const manualInsights = standaloneInsights.map((item) => ({
-    id: item.id,
-    text: item.text,
-    source: "随手收录",
-    createdAt: item.createdAt,
-    removable: true
-  }));
-
-  const insights = [...manualInsights, ...recordInsights];
-
   insightCards.innerHTML = "";
   if (!insights.length) {
-    insightCards.innerHTML = `<p class="empty-state">还没有收录感悟。你可以在上方独立收录，也可以在左侧记录时顺手写一句。</p>`;
+    insightCards.innerHTML = `<p class="empty-state">还没有收录感悟。保存记录时写下“这次记录里的感悟”，这里会自动汇总。</p>`;
     return;
   }
 
@@ -299,21 +261,12 @@ function renderInsights() {
       <p>${escapeHtml(insight.text)}</p>
       <div class="insight-actions">
         <button class="ghost-button copy-insight" type="button">复制这张卡</button>
-        ${insight.removable ? '<button class="text-button delete-insight" type="button">删除</button>' : ""}
       </div>
     `;
     card.querySelector(".copy-insight").addEventListener("click", async () => {
       await navigator.clipboard?.writeText(insight.text);
       card.querySelector(".copy-insight").textContent = "已复制";
     });
-    const deleteButton = card.querySelector(".delete-insight");
-    if (deleteButton) {
-      deleteButton.addEventListener("click", () => {
-        standaloneInsights = standaloneInsights.filter((item) => item.id !== insight.id);
-        saveStandaloneInsights(standaloneInsights);
-        renderInsights();
-      });
-    }
     insightCards.appendChild(card);
   });
 }
@@ -498,23 +451,10 @@ function saveRecords(items) {
   localStorage.setItem(STORAGE_KEY, JSON.stringify(items));
 }
 
-function loadStandaloneInsights() {
-  try {
-    return JSON.parse(localStorage.getItem(INSIGHT_STORAGE_KEY) || "[]");
-  } catch {
-    return [];
-  }
-}
-
-function saveStandaloneInsights(items) {
-  localStorage.setItem(INSIGHT_STORAGE_KEY, JSON.stringify(items));
-}
-
 function seedDemo() {
   records = demoRecords();
-  standaloneInsights = demoInsights();
   saveRecords(records);
-  saveStandaloneInsights(standaloneInsights);
+  localStorage.removeItem(LEGACY_INSIGHT_STORAGE_KEY);
   aiResponse.textContent = "示例已载入。你可以看看波浪图、我的发现和前后对比的呈现方式。";
   aiResponse.classList.remove("empty", "crisis");
   renderAll();
@@ -523,9 +463,8 @@ function seedDemo() {
 function clearRecords() {
   if (!confirm("确认清空本机保存的所有记录吗？")) return;
   records = [];
-  standaloneInsights = [];
   saveRecords(records);
-  saveStandaloneInsights(standaloneInsights);
+  localStorage.removeItem(LEGACY_INSIGHT_STORAGE_KEY);
   aiResponse.textContent = "记录已清空。";
   aiResponse.className = "ai-response empty";
   renderAll();
@@ -629,21 +568,6 @@ function demoRecords() {
       nowView: "",
       comparison: "",
       insight: ""
-    }
-  ];
-}
-
-function demoInsights() {
-  return [
-    {
-      id: "insight-demo-2",
-      text: "我注意到，我不是不能等，而是一等就会开始证明自己不重要。",
-      createdAt: new Date(Date.now() - 1000 * 60 * 60 * 8).toISOString()
-    },
-    {
-      id: "insight-demo-1",
-      text: "我不是想发消息，我是想让对方马上把我的位置还给我。",
-      createdAt: new Date(Date.now() - 1000 * 60 * 60 * 30).toISOString()
     }
   ];
 }

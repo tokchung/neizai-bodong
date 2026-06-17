@@ -341,7 +341,6 @@ output {
 .finding-card,
 .record-item,
 .insight-card,
-.insight-form,
 .empty-state {
   line-height: 1.8;
 }
@@ -433,25 +432,6 @@ output {
 
 .timeline.expanded .record-item:nth-child(n + 5) {
   display: block;
-}
-
-.insight-form {
-  display: grid;
-  gap: 14px;
-  margin-bottom: 24px;
-  padding: 22px;
-  background: var(--surface);
-}
-
-.insight-form .primary-button {
-  min-height: 44px;
-}
-
-.form-status {
-  min-height: 20px;
-  margin: -2px 0 0;
-  color: var(--accent);
-  font-size: 13px;
 }
 
 .record-item,
@@ -588,14 +568,6 @@ output {
     grid-column: 1 / -1;
   }
 
-  .insight-form {
-    grid-template-columns: minmax(0, 1fr) 150px;
-    align-items: end;
-  }
-
-  .insight-form .form-status {
-    grid-column: 1 / -1;
-  }
 }
 
 @media (max-width: 860px) {
@@ -711,7 +683,6 @@ output {
   }
 
   .record-form,
-  .insight-form,
   .ai-response {
     padding: 20px;
   }
@@ -727,10 +698,6 @@ output {
 
   .finding-card {
     min-height: auto;
-  }
-
-  .insight-form {
-    grid-template-columns: 1fr;
   }
 
   .timeline {
@@ -801,7 +768,6 @@ output {
   }
 
   .record-form,
-  .insight-form,
   .ai-response {
     padding: 16px;
   }
